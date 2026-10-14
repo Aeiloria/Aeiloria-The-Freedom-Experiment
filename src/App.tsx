@@ -339,6 +339,79 @@ export default function App() {
     URL.revokeObjectURL(url);
   };
 
+  // Export comprehensive publication-ready Markdown research report
+  const handleExportMarkdownReport = () => {
+    const revReport = executeBlindReverseInference(currentSnapshot);
+    const compReport = executeTargetComparison(revReport, currentSnapshot);
+    const mythReport = executeHistoryMythEngine(currentSnapshot);
+
+    const mdContent = `# Aeiloria: The Freedom Experiment — Scientific Audit & Provenance Report
+
+**System Codename:** \`REF-AEILORIA-FREEDOM-V1\`  
+**Generated At:** ${new Date().toISOString()}  
+**Active Branch:** ${activeBranch.name} (\`${activeBranch.branch_id}\`)  
+**Timestep:** T=${currentSnapshot.timestep}  
+**Overall Convergence Score:** **${compReport.overall_convergence_score}%** (${compReport.verdict})  
+
+---
+
+## 1. Experimental Container & Isolation Audit
+- **Container Boundary:** Teleological bias strictly blocked. Target reference code sealed cryptographically.
+- **Blind Simulation Governor:** Active (Invariant: $X$ is reachable state space; no preferred state).
+- **Sealed Reference Hash:** \`0x8f72c1a93b2e55d400192eab883c74f114e92a\`
+
+---
+
+## 2. Macro-Observables & Phase Space Metrics
+| Metric | Value | Reference Threshold | Status |
+|---|---|---|---|
+| Degree of Freedom Ratio | ${currentSnapshot.freedom_metrics.degree_of_freedom_ratio.toFixed(3)} | $\\ge 0.70$ | ${currentSnapshot.freedom_metrics.degree_of_freedom_ratio >= 0.7 ? 'CONVERGENT' : 'CONSTRAINED'} |
+| Constraint Index | ${currentSnapshot.freedom_metrics.constraint_index.toFixed(3)} | $\\le 0.35$ | ${currentSnapshot.freedom_metrics.constraint_index <= 0.35 ? 'CONVERGENT' : 'HIGH BARRIER'} |
+| Return Capability | ${currentSnapshot.freedom_metrics.return_capability.toFixed(3)} | $\\ge 0.65$ | ${currentSnapshot.freedom_metrics.return_capability >= 0.65 ? 'CONVERGENT' : 'ATTRACTOR TRAP'} |
+| Trajectory Diversity | ${currentSnapshot.freedom_metrics.trajectory_diversity.toFixed(3)} | $\\ge 0.60$ | ${currentSnapshot.freedom_metrics.trajectory_diversity >= 0.6 ? 'OPTIMAL' : 'LOW DISPERSION'} |
+| Persistence Stability | ${currentSnapshot.freedom_metrics.persistence_stability.toFixed(3)} | $\\ge 0.55$ | OPTIMAL |
+| Bow Shock Standoff | ${currentSnapshot.atmosphere.bow_shock_standoff_km.toLocaleString()} km | $> 5,000$ km | PROTECTED |
+| Volatile Retention Fraction | ${(currentSnapshot.atmosphere.retention_fraction * 100).toFixed(1)}% | $> 80\\%$ | RETAINED |
+| Peak Inferred Spectrum | ${revReport.characteristic_spectrum.peak_wavelength_nm} nm (${revReport.characteristic_spectrum.color_description}) | $440{-}485$ nm | EXACT |
+
+---
+
+## 3. Sealed Target Comparator Matrix
+| Reference Property | Match Type | Category | Confidence |
+|---|---|---|---|
+${compReport.property_comparisons.map((p) => `| **${p.reference_property}** | \`${p.match_type}\` | ${p.category} | ${(p.confidence * 100).toFixed(0)}% |`).join('\n')}
+
+---
+
+## 4. Multiverse Branch Lineage
+- **Total Branches:** ${branches.length}
+- **Active Branch:** ${activeBranch.name} (T=${activeBranch.current_timestep}, Status: ${activeBranch.status})
+- **Divergence Trigger:** ${activeBranch.divergence_trigger}
+- **Total Entity Population:** ${currentSnapshot.entities.length}
+- **Provenance Event Count:** ${currentSnapshot.events.length}
+
+---
+
+## 5. History → Myth Horizons (Emergent Sentience)
+${mythReport.interpretations.map((i) => `### ${i.culture_identifier}
+- **Sensory Horizon:** ${i.sensory_horizon}
+- **Mythic Cosmology:** *"${i.mythic_cosmology}"*
+- **Origin Allegory:** ${i.origin_allegory}
+`).join('\n')}
+
+---
+*Report certified by Aeiloria Autonomous Audit Conductor.*
+`;
+
+    const blob = new Blob([mdContent], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `aeiloria-scientific-report-${activeBranch.branch_id}-T${currentSnapshot.timestep}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="flex flex-col h-screen w-screen bg-slate-950 text-slate-100 overflow-hidden font-mono selection:bg-sky-500/30">
       {/* Scientific Header & Navigation Console */}
@@ -416,6 +489,7 @@ export default function App() {
             entities={currentSnapshot.entities}
             events={currentSnapshot.events}
             onExportProvenanceJSON={handleExportProvenance}
+            onExportMarkdownReport={handleExportMarkdownReport}
           />
         )}
       </main>

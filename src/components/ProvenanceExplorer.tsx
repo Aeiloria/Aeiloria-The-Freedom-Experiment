@@ -5,12 +5,14 @@ interface ProvenanceExplorerProps {
   entities: MinimumEntityState[];
   events: MinimumEventRecord[];
   onExportProvenanceJSON: () => void;
+  onExportMarkdownReport?: () => void;
 }
 
 export const ProvenanceExplorer: React.FC<ProvenanceExplorerProps> = ({
   entities,
   events,
   onExportProvenanceJSON,
+  onExportMarkdownReport,
 }) => {
   const [selectedEntityId, setSelectedEntityId] = useState<string>(entities[0]?.entity_id || '');
   const selectedEntity = entities.find((e) => e.entity_id === selectedEntityId) || entities[0];
@@ -29,12 +31,22 @@ export const ProvenanceExplorer: React.FC<ProvenanceExplorerProps> = ({
           </p>
         </div>
 
-        <button
-          onClick={onExportProvenanceJSON}
-          className="px-3 py-1.5 text-xs font-medium rounded bg-sky-600 hover:bg-sky-500 text-white transition-colors"
-        >
-          EXPORT PROVENANCE JSON
-        </button>
+        <div className="flex items-center gap-2">
+          {onExportMarkdownReport && (
+            <button
+              onClick={onExportMarkdownReport}
+              className="px-3 py-1.5 text-xs font-medium rounded bg-emerald-700 hover:bg-emerald-600 text-white transition-colors"
+            >
+              EXPORT REPORT (.MD)
+            </button>
+          )}
+          <button
+            onClick={onExportProvenanceJSON}
+            className="px-3 py-1.5 text-xs font-medium rounded bg-sky-600 hover:bg-sky-500 text-white transition-colors"
+          >
+            EXPORT PROVENANCE JSON
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5 flex-1 min-h-0">
