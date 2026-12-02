@@ -26,11 +26,11 @@ export const GrasshopperFieldViewer: React.FC<GrasshopperFieldViewerProps> = ({ 
       const cx = w / 2;
       const cy = h / 2;
 
-      // Dark technical grid
-      ctx.fillStyle = '#070d18';
+      // Crisp clinical white blueprint grid
+      ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, w, h);
 
-      ctx.strokeStyle = 'rgba(30, 58, 138, 0.25)';
+      ctx.strokeStyle = '#e2e8f0';
       ctx.lineWidth = 1;
       const gridStep = 32;
       for (let x = 0; x < w; x += gridStep) {
@@ -57,26 +57,24 @@ export const GrasshopperFieldViewer: React.FC<GrasshopperFieldViewerProps> = ({ 
           const vy = node.vector.y * 12;
 
           ctx.beginPath();
-          ctx.strokeStyle = `rgba(56, 189, 248, ${0.15 + node.attractor_affinity * 0.4})`;
-          ctx.lineWidth = 1.0;
+          ctx.strokeStyle = `rgba(2, 132, 199, ${0.22 + node.attractor_affinity * 0.48})`;
+          ctx.lineWidth = 1.1;
           ctx.moveTo(nx, ny);
           ctx.lineTo(nx + vx, ny + vy);
           ctx.stroke();
 
-          // Vector arrowhead
           ctx.beginPath();
-          ctx.arc(nx + vx, ny + vy, 1.2, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(125, 211, 252, 0.6)';
+          ctx.arc(nx + vx, ny + vy, 1.4, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(2, 132, 199, 0.75)';
           ctx.fill();
         }
       });
 
-      // Draw Spark Entities Trajectories and Interaction Lines
       const entities = snapshot.entities;
 
       // Interaction lines between proximate entities
-      ctx.strokeStyle = 'rgba(244, 114, 182, 0.18)';
-      ctx.lineWidth = 0.8;
+      ctx.strokeStyle = 'rgba(219, 39, 119, 0.22)';
+      ctx.lineWidth = 0.9;
       for (let i = 0; i < entities.length; i++) {
         for (let j = i + 1; j < entities.length; j++) {
           const e1 = entities[i];
@@ -101,7 +99,7 @@ export const GrasshopperFieldViewer: React.FC<GrasshopperFieldViewerProps> = ({ 
 
         // Velocity vector trail
         ctx.beginPath();
-        ctx.strokeStyle = 'rgba(250, 204, 21, 0.4)';
+        ctx.strokeStyle = 'rgba(217, 119, 6, 0.55)';
         ctx.lineWidth = 1.2;
         ctx.moveTo(ex, ey);
         ctx.lineTo(ex - e.velocity.x * scale * 4, ey - e.velocity.y * scale * 4);
@@ -109,28 +107,29 @@ export const GrasshopperFieldViewer: React.FC<GrasshopperFieldViewerProps> = ({ 
 
         // Entity point
         ctx.beginPath();
-        const color = e.lifecycle === 'spark'
-          ? '#38bdf8'
-          : e.lifecycle === 'persist'
-          ? '#4ade80'
-          : e.lifecycle === 're_spark'
-          ? '#f43f5e'
-          : '#94a3b8';
+        const color =
+          e.lifecycle === 'spark'
+            ? '#0284c7'
+            : e.lifecycle === 'persist'
+            ? '#059669'
+            : e.lifecycle === 're_spark'
+            ? '#e11d48'
+            : '#64748b';
 
-        ctx.arc(ex, ey, 2.5 + (e.energy / 50), 0, Math.PI * 2);
+        ctx.arc(ex, ey, 2.5 + e.energy / 50, 0, Math.PI * 2);
         ctx.fillStyle = color;
         ctx.fill();
 
-        // Entity ID label (small monospace)
+        // Entity ID label
         ctx.font = '8px monospace';
-        ctx.fillStyle = 'rgba(148, 163, 184, 0.7)';
+        ctx.fillStyle = '#475569';
         ctx.fillText(e.entity_id, ex + 6, ey + 3);
       });
 
       // Attractor Core Central Rings
       ctx.beginPath();
       ctx.arc(cx, cy, 18 + Math.sin(timeOffset) * 2, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(14, 165, 233, 0.4)';
+      ctx.strokeStyle = 'rgba(2, 132, 199, 0.5)';
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
@@ -142,8 +141,8 @@ export const GrasshopperFieldViewer: React.FC<GrasshopperFieldViewerProps> = ({ 
   }, [snapshot]);
 
   return (
-    <div className="relative w-full h-full flex flex-col bg-slate-950 rounded-lg overflow-hidden border border-slate-800/80">
-      <div className="relative flex-1">
+    <div className="relative w-full h-full flex flex-col bg-white rounded-lg overflow-hidden border border-slate-200">
+      <div className="relative flex-1 bg-white">
         <canvas
           ref={canvasRef}
           width={800}
@@ -152,25 +151,25 @@ export const GrasshopperFieldViewer: React.FC<GrasshopperFieldViewerProps> = ({ 
         />
 
         {/* Viewport Header */}
-        <div className="absolute top-3 right-3 text-right text-xs text-slate-400 font-mono pointer-events-none">
+        <div className="absolute top-3 right-3 text-right text-xs text-slate-500 font-mono pointer-events-none">
           <div>GRASSHOPPER FIELD ENGINE</div>
-          <div className="text-emerald-400 font-medium">SPATIAL TRUTH // NODES & VECTORS</div>
+          <div className="text-emerald-700 font-semibold">SPATIAL TRUTH · NODES & VECTORS</div>
         </div>
 
         {/* Legend */}
-        <div className="absolute bottom-3 left-3 bg-slate-900/85 p-2 rounded border border-slate-800 text-[11px] font-mono text-slate-400 space-y-1">
-          <div className="text-slate-200 font-semibold mb-1">FIELD METRICS</div>
+        <div className="absolute bottom-3 left-3 bg-white/95 p-2.5 rounded border border-slate-200 text-[11px] font-mono text-slate-600 space-y-1 tabular-nums shadow-xs">
+          <div className="text-slate-900 font-semibold mb-1">FIELD METRICS</div>
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-sky-400 inline-block" />
-            <span>Active Spark ({snapshot.entities.filter(e => e.lifecycle === 'spark').length})</span>
+            <span className="w-2 h-2 rounded-full bg-sky-600 inline-block" />
+            <span>Active Spark ({snapshot.entities.filter((e) => e.lifecycle === 'spark').length})</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" />
-            <span>Persisting ({snapshot.entities.filter(e => e.lifecycle === 'persist').length})</span>
+            <span className="w-2 h-2 rounded-full bg-emerald-600 inline-block" />
+            <span>Persisting ({snapshot.entities.filter((e) => e.lifecycle === 'persist').length})</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-rose-500 inline-block" />
-            <span>Re-Spark Fluctuation ({snapshot.entities.filter(e => e.lifecycle === 're_spark').length})</span>
+            <span className="w-2 h-2 rounded-full bg-rose-600 inline-block" />
+            <span>Re-Spark Fluctuation ({snapshot.entities.filter((e) => e.lifecycle === 're_spark').length})</span>
           </div>
         </div>
       </div>

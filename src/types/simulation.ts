@@ -1,3 +1,5 @@
+export const SIMULATION_TYPES_VERSION = '1.0.0';
+
 export type EntityId = string;
 export type EventId = string;
 export type SimulationRunId = string;
@@ -114,7 +116,7 @@ export interface PlanetaryLayerMetrics {
   convection_velocity_cm_yr?: number;
 }
 
-export interface AtmosphericMetrics {
+export type AtmosphericMetrics = {
   surface_pressure_bar: number;
   scale_height_km: number;
   escape_velocity_km_s: number;
@@ -123,7 +125,7 @@ export interface AtmosphericMetrics {
   retention_fraction: number;
   gas_fractions: Record<string, number>;
   albedo: number;
-}
+};
 
 export interface BiomeRegime {
   regime_id: string;
@@ -258,3 +260,21 @@ export interface MythReport {
   sentience_emergence_epoch: number;
   interpretations: MythInterpretation[];
 }
+
+export type BranchNarrativeClassification = 'EQUILIBRIUM' | 'METASTABLE' | 'VOLATILE' | 'DEGENERATE';
+
+export interface BranchNarrativeReport {
+  report_id: string;
+  branch_id: BranchId;
+  branch_name: string;
+  generated_at: string;
+  model: string;
+  report_title: string;
+  classification: BranchNarrativeClassification;
+  executive_abstract: string;
+  bifurcation_dynamics: string;
+  physical_regime_assessment: string;
+  stability_prognosis: string;
+  key_telemetry_findings: string[];
+}
+

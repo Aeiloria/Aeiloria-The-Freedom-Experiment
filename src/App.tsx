@@ -9,7 +9,8 @@ import {
   CounterfactualBranch,
   ReverseInferenceReport,
   TargetComparisonReport,
-  MythReport
+  MythReport,
+  BranchNarrativeReport,
 } from './types/simulation.ts';
 import {
   initializeEntities,
@@ -25,7 +26,7 @@ import {
   executeTargetComparison,
   executeHistoryMythEngine,
   createCounterfactualBranch,
-  SeededPRNG
+  SeededPRNG,
 } from './engines/simulationCore.ts';
 import { HeaderDeck, ActiveView } from './components/HeaderDeck.tsx';
 import { AgentIdSignIn } from './components/AgentIdSignIn.tsx';
@@ -98,12 +99,19 @@ export default function App() {
   const [isComparatorModalOpen, setIsComparatorModalOpen] = useState<boolean>(false);
   const [isMythModalOpen, setIsMythModalOpen] = useState<boolean>(false);
 
-  // Cached evaluations per branch
+  // Cached evaluations & AI narratives per branch
   const [branchComparisons, setBranchComparisons] = useState<Record<string, TargetComparisonReport | null>>({});
+  const [branchNarratives, setBranchNarratives] = useState<Record<string, BranchNarrativeReport>>({});
+  const [prunedStats, setPrunedStats] = useState<{ branchesRemoved: number; snapshotsFreed: number }>({
+    branchesRemoved: 0,
+    snapshotsFreed: 0,
+  });
 
   const activeBranch = branches.find((b) => b.branch_id === activeBranchId) || branches[0];
   const maxTimestep = activeBranch.snapshots.length - 1;
-  const currentSnapshot = activeBranch.snapshots[Math.min(scrubTimestepIndex, maxTimestep)] || activeBranch.snapshots[maxTimestep];
+  const currentSnapshot =
+    activeBranch.snapshots[Math.min(scrubTimestepIndex, maxTimestep)] ||
+    activeBranch.snapshots[maxTimestep];
 
   // Check backend server status
   useEffect(() => {
@@ -118,32 +126,35 @@ export default function App() {
   }, []);
 
   // Step the simulation forward
-  const stepForward = useCallback((stepsCount: number = 1) => {
-    setBranches((prevBranches) => {
-      return prevBranches.map((branch) => {
-        if (branch.branch_id !== activeBranchId) return branch;
+  const stepForward = useCallback(
+    (stepsCount: number = 1) => {
+      setBranches((prevBranches) => {
+        return prevBranches.map((branch) => {
+          if (branch.branch_id !== activeBranchId) return branch;
 
-        let lastSnapshot = branch.snapshots[branch.snapshots.length - 1];
-        const newSnapshots = [...branch.snapshots];
+          let lastSnapshot = branch.snapshots[branch.snapshots.length - 1];
+          const newSnapshots = [...branch.snapshots];
 
-        for (let i = 0; i < stepsCount; i++) {
-          const nextSnap = executeSimulationStep(lastSnapshot, 1.0);
-          newSnapshots.push(nextSnap);
-          lastSnapshot = nextSnap;
-        }
+          for (let i = 0; i < stepsCount; i++) {
+            const nextSnap = executeSimulationStep(lastSnapshot, 1.0);
+            newSnapshots.push(nextSnap);
+            lastSnapshot = nextSnap;
+          }
 
-        const latest = newSnapshots[newSnapshots.length - 1];
-        return {
-          ...branch,
-          current_timestep: latest.timestep,
-          freedom_metric_snapshot: latest.freedom_metrics,
-          snapshots: newSnapshots,
-        };
+          const latest = newSnapshots[newSnapshots.length - 1];
+          return {
+            ...branch,
+            current_timestep: latest.timestep,
+            freedom_metric_snapshot: latest.freedom_metrics,
+            snapshots: newSnapshots,
+          };
+        });
       });
-    });
 
-    setScrubTimestepIndex((prev) => prev + stepsCount);
-  }, [activeBranchId]);
+      setScrubTimestepIndex((prev) => prev + stepsCount);
+    },
+    [activeBranchId]
+  );
 
   // Simulation Play/Pause Loop
   useEffect(() => {
@@ -159,15 +170,142 @@ export default function App() {
   // Fork a Counterfactual Branch
   const handleForkBranch = () => {
     const forkModifier = branches.length % 2 === 0 ? 1.8 : 0.45;
-    const trigger = forkModifier > 1.0
-      ? 'Phase Bifurcation: Hyper-Cohesive Crystalline Lock'
-      : 'Phase Bifurcation: Atmospheric Stripping & Void Dispersion';
+    const trigger =
+      forkModifier > 1.0
+        ? 'Phase Bifurcation: Hyper-Cohesive Crystalline Lock'
+        : 'Phase Bifurcation: Atmospheric Stripping & Void Dispersion';
 
     const newBranch = createCounterfactualBranch(activeBranch, trigger, forkModifier);
     setBranches((prev) => [...prev, newBranch]);
     setActiveBranchId(newBranch.branch_id);
+    setScrubTimestepIndex(newBranch.snapshots.length - 1);
     setActiveView('counterfactual_tree');
   };
+
+  // Permanently Prune a Branch (and any descendant subtree) from Simulation State
+  const handlePruneBranch = useCallback(
+    (targetBranchId: string) => {
+      setBranches((prevBranches) => {
+        const target = prevBranches.find((b) => b.branch_id === targetBranchId);
+        if (!target || target.parent_branch_id === null || prevBranches.length <= 1) {
+          return prevBranches;
+        }
+
+        // Collect target + all recursive descendants
+        const toRemove = new Set<string>([targetBranchId]);
+        let added = true;
+        while (added) {
+          added = false;
+          for (const b of prevBranches) {
+            if (b.parent_branch_id && toRemove.has(b.parent_branch_id) && !toRemove.has(b.branch_id)) {
+              toRemove.add(b.branch_id);
+              added = true;
+            }
+          }
+        }
+
+        let freedSnapshots = 0;
+        const surviving: CounterfactualBranch[] = [];
+        for (const b of prevBranches) {
+          if (toRemove.has(b.branch_id)) {
+            freedSnapshots += b.snapshots.length;
+          } else {
+            surviving.push(b);
+          }
+        }
+
+        if (surviving.length === 0) return prevBranches;
+
+        setPrunedStats((prev) => ({
+          branchesRemoved: prev.branchesRemoved + toRemove.size,
+          snapshotsFreed: prev.snapshotsFreed + freedSnapshots,
+        }));
+
+        // Clean up cached comparisons & narratives for pruned branches
+        setBranchComparisons((prev) => {
+          const next = { ...prev };
+          toRemove.forEach((id) => delete next[id]);
+          return next;
+        });
+        setBranchNarratives((prev) => {
+          const next = { ...prev };
+          toRemove.forEach((id) => delete next[id]);
+          return next;
+        });
+
+        if (toRemove.has(activeBranchId)) {
+          const fallback =
+            surviving.find((b) => b.branch_id === target.parent_branch_id) || surviving[0];
+          setActiveBranchId(fallback.branch_id);
+          setScrubTimestepIndex(Math.max(0, fallback.snapshots.length - 1));
+        }
+
+        return surviving;
+      });
+    },
+    [activeBranchId]
+  );
+
+  // Bulk-prune all low-stability (< 0.75) non-root branches
+  const handlePruneLowStability = useCallback(() => {
+    setBranches((prevBranches) => {
+      const toRemove = new Set<string>();
+      for (const b of prevBranches) {
+        if (b.parent_branch_id !== null && b.stability_score < 0.75) {
+          toRemove.add(b.branch_id);
+        }
+      }
+      if (toRemove.size === 0) return prevBranches;
+
+      // Also include any descendants of pruned branches
+      let added = true;
+      while (added) {
+        added = false;
+        for (const b of prevBranches) {
+          if (b.parent_branch_id && toRemove.has(b.parent_branch_id) && !toRemove.has(b.branch_id)) {
+            toRemove.add(b.branch_id);
+            added = true;
+          }
+        }
+      }
+
+      let freedSnapshots = 0;
+      const surviving: CounterfactualBranch[] = [];
+      for (const b of prevBranches) {
+        if (toRemove.has(b.branch_id)) {
+          freedSnapshots += b.snapshots.length;
+        } else {
+          surviving.push(b);
+        }
+      }
+
+      if (surviving.length === 0) return prevBranches;
+
+      setPrunedStats((prev) => ({
+        branchesRemoved: prev.branchesRemoved + toRemove.size,
+        snapshotsFreed: prev.snapshotsFreed + freedSnapshots,
+      }));
+
+      setBranchComparisons((prev) => {
+        const next = { ...prev };
+        toRemove.forEach((id) => delete next[id]);
+        return next;
+      });
+      setBranchNarratives((prev) => {
+        const next = { ...prev };
+        toRemove.forEach((id) => delete next[id]);
+        return next;
+      });
+
+      if (toRemove.has(activeBranchId)) {
+        const fallback = surviving[0];
+        setActiveBranchId(fallback.branch_id);
+        setScrubTimestepIndex(Math.max(0, fallback.snapshots.length - 1));
+      }
+
+      return surviving;
+    });
+  }, [activeBranchId]);
 
   // Reset Simulation to Genesis
   const handleReset = () => {
@@ -216,6 +354,8 @@ export default function App() {
     setActiveBranchId(newPrime.branch_id);
     setScrubTimestepIndex(0);
     setBranchComparisons({});
+    setBranchNarratives({});
+    setPrunedStats({ branchesRemoved: 0, snapshotsFreed: 0 });
   };
 
   // Run Comparator across all branches
@@ -341,7 +481,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex flex-col h-screen w-screen bg-slate-950 text-slate-100 overflow-hidden font-mono selection:bg-sky-500/30">
+    <div className="flex flex-col h-screen w-screen bg-slate-50 text-slate-900 overflow-hidden font-mono selection:bg-sky-200">
       {/* Scientific Header & Navigation Console */}
       <HeaderDeck
         currentTimestep={currentSnapshot.timestep}
@@ -369,10 +509,12 @@ export default function App() {
       />
 
       {/* Main Scientific Viewport */}
-      <main className="flex-1 p-4 overflow-hidden min-h-0 bg-slate-950">
+      <main className="flex-1 p-4 overflow-hidden min-h-0 bg-slate-50">
         {activeView === 'planet_3d' && (
           <PlanetaryGlobeViewer
             snapshot={currentSnapshot}
+            branches={branches}
+            activeBranchId={activeBranchId}
             onScrubTimestep={(step) => setScrubTimestepIndex(step)}
             maxTimestep={maxTimestep}
             currentTimestep={currentSnapshot.timestep}
@@ -399,8 +541,15 @@ export default function App() {
               if (b) setScrubTimestepIndex(b.snapshots.length - 1);
             }}
             onForkBranch={handleForkBranch}
+            onPruneBranch={handlePruneBranch}
+            onPruneLowStability={handlePruneLowStability}
+            prunedStats={prunedStats}
             branchComparisons={branchComparisons}
             onRunComparatorForAll={handleRunComparatorForAll}
+            branchNarratives={branchNarratives}
+            onNarrativeGenerated={(branchId, report) =>
+              setBranchNarratives((prev) => ({ ...prev, [branchId]: report }))
+            }
           />
         )}
 
@@ -437,7 +586,10 @@ export default function App() {
         onClose={() => setIsComparatorModalOpen(false)}
         snapshot={currentSnapshot}
         reverseReport={executeBlindReverseInference(currentSnapshot)}
-        initialReport={executeTargetComparison(executeBlindReverseInference(currentSnapshot), currentSnapshot)}
+        initialReport={executeTargetComparison(
+          executeBlindReverseInference(currentSnapshot),
+          currentSnapshot
+        )}
         onRunLiveAIComparison={handleRunLiveAIComparison}
       />
 

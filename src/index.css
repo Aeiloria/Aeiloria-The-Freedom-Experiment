@@ -1,1 +1,11 @@
 @import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    background-color: #ffffff;
+    color: #0f172a;
+    color-scheme: light;
+  }
+}

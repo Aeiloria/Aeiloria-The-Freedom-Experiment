@@ -82,7 +82,7 @@ export const EngineConductorMatrix: React.FC<EngineConductorMatrixProps> = ({
       id: 8,
       name: 'Biome Engine',
       role: 'Metabolic Decoupling',
-      status: snapshot.biomes.length > 0 ? 'Active' : 'Dormant (Thermodynamic Threshold)',
+      status: snapshot.biomes.length > 0 ? 'Active' : 'Dormant',
       desc: 'Derives self-organizing habitat classes strictly from emerged conditions.',
       outputTelemetry: `${snapshot.biomes.length} autonomous biomes`,
       isolation: 'Blind. Activates only when conditions permit.',
@@ -110,7 +110,7 @@ export const EngineConductorMatrix: React.FC<EngineConductorMatrixProps> = ({
       id: 11,
       name: 'Sealed Target Comparator',
       role: 'Envelope Opener',
-      status: 'Sealed / Ready',
+      status: 'Sealed',
       desc: 'The ONLY module permitted to see both blind inference and sealed Keylontic reference.',
       outputTelemetry: 'Break Seal & Compare',
       action: onOpenComparator,
@@ -121,7 +121,7 @@ export const EngineConductorMatrix: React.FC<EngineConductorMatrixProps> = ({
       id: 12,
       name: 'History → Myth Engine',
       role: 'Sentience Cultural Lens',
-      status: snapshot.sentience_threshold_met ? 'Active' : 'Preview Available',
+      status: snapshot.sentience_threshold_met ? 'Active' : 'Preview',
       desc: 'Generates mythic interpretations from physical history and limited sensory horizons.',
       outputTelemetry: 'Inspect Cultural Myths',
       action: onOpenMythEngine,
@@ -130,48 +130,52 @@ export const EngineConductorMatrix: React.FC<EngineConductorMatrixProps> = ({
   ];
 
   return (
-    <div className="w-full bg-slate-950 p-4 border-b border-slate-800/80 font-mono">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-3">
+    <div className="w-full bg-white px-5 py-3 border-b border-slate-200 font-mono">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-2.5">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-slate-200">12 GENERATIVE ENGINES // PIPELINE CONDUCTOR</span>
-          <span className="text-slate-600">·</span>
-          <span className="text-[11px] text-emerald-400">ISOLATION BOUNDARY ENFORCED</span>
+          <span className="text-xs font-semibold text-slate-900">12 GENERATIVE ENGINES · PIPELINE CONDUCTOR</span>
+          <span className="text-slate-300">·</span>
+          <span className="text-[11px] text-emerald-700 font-medium">● ISOLATION BOUNDARY ENFORCED</span>
         </div>
-        <div className="text-[11px] text-slate-400">
+        <div className="text-[11px] text-slate-500">
           RULE: "No engine receives information it would not yet be capable of knowing."
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2">
         {engines.map((eng) => (
           <div
             key={eng.id}
             onClick={eng.action}
-            className={`p-2.5 rounded text-left transition-all border ${
+            className={`p-2 rounded text-left transition-colors border tabular-nums ${
               eng.highlight
-                ? 'bg-amber-950/40 border-amber-600/70 hover:bg-amber-900/40 cursor-pointer'
+                ? 'bg-amber-50/70 border-amber-300 hover:bg-amber-100/70 cursor-pointer'
                 : eng.action
-                ? 'bg-slate-900/80 border-slate-700 hover:border-sky-500 cursor-pointer'
-                : 'bg-slate-900/40 border-slate-800'
+                ? 'bg-slate-50 border-slate-300 hover:border-sky-500 hover:bg-sky-50/50 cursor-pointer'
+                : 'bg-slate-50/70 border-slate-200'
             }`}
           >
             <div className="flex justify-between items-center mb-1">
-              <span className="text-[10px] text-slate-500">#{eng.id.toString().padStart(2, '0')}</span>
-              <span className={`text-[9px] px-1 rounded ${
-                eng.status.includes('Active')
-                  ? 'text-emerald-400 bg-emerald-950/60'
-                  : eng.status.includes('Sealed')
-                  ? 'text-amber-400 bg-amber-950/60'
-                  : 'text-sky-400 bg-sky-950/60'
-              }`}>
+              <span className="text-[10px] text-slate-400">#{eng.id.toString().padStart(2, '0')}</span>
+              <span
+                className={`text-[10px] font-semibold ${
+                  eng.status.includes('Active')
+                    ? 'text-emerald-700'
+                    : eng.status.includes('Sealed')
+                    ? 'text-amber-700'
+                    : eng.status.includes('Dormant')
+                    ? 'text-slate-500'
+                    : 'text-sky-700'
+                }`}
+              >
                 {eng.status}
               </span>
             </div>
 
-            <div className="text-xs font-semibold text-slate-200 truncate">{eng.name}</div>
-            <div className="text-[10px] text-slate-400 truncate mb-1.5">{eng.role}</div>
+            <div className="text-xs font-semibold text-slate-900 truncate">{eng.name}</div>
+            <div className="text-[10px] text-slate-500 truncate mb-1">{eng.role}</div>
 
-            <div className="text-[10px] text-sky-400/90 font-mono truncate">
+            <div className="text-[10px] text-sky-700 font-medium truncate">
               {eng.outputTelemetry}
             </div>
           </div>
