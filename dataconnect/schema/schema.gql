@@ -1,0 +1,49 @@
+type SimulationRun @table {
+  id: UUID! @default(expr: "uuidV4()")
+  name: String!
+  status: String! @default(value: "active")
+  seed: Float
+  totalTimesteps: Int @default(value: 0)
+  notes: String
+  createdAt: Timestamp! @default(expr: "request.time")
+  updatedAt: Timestamp! @default(expr: "request.time")
+}
+
+type CounterfactualBranch @table {
+  id: UUID! @default(expr: "uuidV4()")
+  run: SimulationRun!
+  name: String!
+  forkTimestep: Int! @default(value: 0)
+  currentTimestep: Int! @default(value: 0)
+  status: String! @default(value: "active")
+  divergenceTrigger: String! @default(value: "initial_condition")
+  dominantPhase: String! @default(value: "quantum_spark")
+  stabilityScore: Float @default(value: 0.0)
+  freedomScore: Float @default(value: 0.0)
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+type SimulationSnapshot @table {
+  id: UUID! @default(expr: "uuidV4()")
+  branch: CounterfactualBranch!
+  timestep: Int!
+  timestampMs: Float
+  accessibleStatesCount: Int
+  degreeOfFreedomRatio: Float
+  constraintIndex: Float
+  isBifurcationPoint: Boolean @default(value: false)
+  sentienceThresholdMet: Boolean @default(value: false)
+  bifurcationReason: String
+  summaryJson: String
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+type TargetComparisonReport @table {
+  id: UUID! @default(expr: "uuidV4()")
+  branch: CounterfactualBranch!
+  sealedReferenceName: String! @default(value: "Keylontic Code: Freedom")
+  overallConvergenceScore: Float
+  verdict: String!
+  scientificCritique: String
+  createdAt: Timestamp! @default(expr: "request.time")
+}

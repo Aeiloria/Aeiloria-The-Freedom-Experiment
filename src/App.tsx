@@ -38,6 +38,8 @@ import { ProvenanceExplorer } from './components/ProvenanceExplorer.tsx';
 import { ReverseScientistModal } from './components/ReverseScientistModal.tsx';
 import { SealedComparatorModal } from './components/SealedComparatorModal.tsx';
 import { MythEngineModal } from './components/MythEngineModal.tsx';
+import { AssetLibraryModal } from './components/AssetLibraryModal.tsx';
+import { CosmogonyDashboard } from './components/CosmogonyDashboard.tsx';
 
 export default function App() {
   // Primary Simulation State
@@ -88,7 +90,7 @@ export default function App() {
   const [activeBranchId, setActiveBranchId] = useState<string>('branch-alpha-prime');
   const [scrubTimestepIndex, setScrubTimestepIndex] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
-  const [activeView, setActiveView] = useState<ActiveView>('planet_3d');
+  const [activeView, setActiveView] = useState<ActiveView>('dashboard');
   const [hasGeminiKey, setHasGeminiKey] = useState<boolean>(false);
   const [isVerifyingGovernor, setIsVerifyingGovernor] = useState<boolean>(false);
 
@@ -96,6 +98,7 @@ export default function App() {
   const [isReverseModalOpen, setIsReverseModalOpen] = useState<boolean>(false);
   const [isComparatorModalOpen, setIsComparatorModalOpen] = useState<boolean>(false);
   const [isMythModalOpen, setIsMythModalOpen] = useState<boolean>(false);
+  const [isAssetLibraryOpen, setIsAssetLibraryOpen] = useState<boolean>(false);
 
   // Cached evaluations per branch
   const [branchComparisons, setBranchComparisons] = useState<Record<string, TargetComparisonReport | null>>({});
@@ -428,6 +431,7 @@ ${mythReport.interpretations.map((i) => `### ${i.culture_identifier}
         onOpenReverseInference={() => setIsReverseModalOpen(true)}
         onOpenComparator={() => setIsComparatorModalOpen(true)}
         onOpenMythEngine={() => setIsMythModalOpen(true)}
+        onOpenAssetLibrary={() => setIsAssetLibraryOpen(true)}
         hasGeminiKey={hasGeminiKey}
       />
 
@@ -441,6 +445,32 @@ ${mythReport.interpretations.map((i) => `### ${i.culture_identifier}
 
       {/* Main Scientific Viewport */}
       <main className="flex-1 p-4 overflow-hidden min-h-0 bg-slate-950">
+        {activeView === 'dashboard' && (
+          <CosmogonyDashboard
+            snapshot={currentSnapshot}
+            branches={branches}
+            activeBranchId={activeBranchId}
+            onSelectBranch={(id) => {
+              setActiveBranchId(id);
+              const b = branches.find((item) => item.branch_id === id);
+              if (b) setScrubTimestepIndex(b.snapshots.length - 1);
+            }}
+            onChangeView={setActiveView}
+            onStepForward={stepForward}
+            isPlaying={isPlaying}
+            onTogglePlay={() => setIsPlaying(!isPlaying)}
+            onForkBranch={handleForkBranch}
+            onOpenReverseInference={() => setIsReverseModalOpen(true)}
+            onOpenComparator={() => setIsComparatorModalOpen(true)}
+            onOpenMythEngine={() => setIsMythModalOpen(true)}
+            onOpenAssetLibrary={() => setIsAssetLibraryOpen(true)}
+            branchComparisons={branchComparisons}
+            onScrubTimestep={(step) => setScrubTimestepIndex(step)}
+            maxTimestep={maxTimestep}
+            currentTimestep={currentSnapshot.timestep}
+          />
+        )}
+
         {activeView === 'planet_3d' && (
           <PlanetaryGlobeViewer
             snapshot={currentSnapshot}
@@ -520,6 +550,12 @@ ${mythReport.interpretations.map((i) => `### ${i.culture_identifier}
         snapshot={currentSnapshot}
         initialReport={executeHistoryMythEngine(currentSnapshot)}
         onRunLiveAIMyth={handleRunLiveAIMyth}
+      />
+
+      {/* Cosmogony & Multiverse Asset Library Modal */}
+      <AssetLibraryModal
+        isOpen={isAssetLibraryOpen}
+        onClose={() => setIsAssetLibraryOpen(false)}
       />
     </div>
   );

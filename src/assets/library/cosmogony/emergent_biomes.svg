@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+  <defs>
+    <radialGradient id="bioGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#34d399" />
+      <stop offset="60%" stop-color="#059669" />
+      <stop offset="100%" stop-color="#022c22" />
+    </radialGradient>
+    <filter id="floraBloom">
+      <feGaussianBlur stdDeviation="4" result="b1" />
+      <feMerge>
+        <feMergeNode in="b1" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- Background Shield -->
+  <rect width="500" height="500" rx="30" fill="#031310" stroke="#064e3b" stroke-width="2" />
+  <!-- Bioluminescent Canopy Stems -->
+  <path d="M 250 420 C 250 320, 180 280, 160 190" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round" />
+  <path d="M 250 420 C 250 340, 320 290, 340 210" fill="none" stroke="#059669" stroke-width="4.5" stroke-linecap="round" />
+  <path d="M 250 420 C 250 300, 250 240, 250 160" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round" />
+  <!-- Radiant Spore Pods / Crystalline Blossoms -->
+  <circle cx="160" cy="190" r="28" fill="url(#bioGlow)" filter="url(#floraBloom)" />
+  <circle cx="160" cy="190" r="10" fill="#a7f3d0" />
+  <circle cx="340" cy="210" r="22" fill="#06b6d4" filter="url(#floraBloom)" />
+  <circle cx="340" cy="210" r="8" fill="#cffafe" />
+  <circle cx="250" cy="160" r="36" fill="url(#bioGlow)" filter="url(#floraBloom)" />
+  <circle cx="250" cy="160" r="14" fill="#ffffff" />
+  <!-- Floating Atmospheric Spores -->
+  <circle cx="210" cy="110" r="4" fill="#6ee7b7" filter="url(#floraBloom)" />
+  <circle cx="290" cy="120" r="5" fill="#38bdf8" filter="url(#floraBloom)" />
+  <circle cx="130" cy="280" r="3.5" fill="#a7f3d0" />
+  <circle cx="370" cy="290" r="4" fill="#67e8f9" />
+  <!-- Species Classification Tag -->
+  <text x="250" y="465" font-family="monospace" font-size="12" fill="#34d399" letter-spacing="2" text-anchor="middle">BIOME // CRYSTALLINE CHLOROPHYLL</text>
+</svg>

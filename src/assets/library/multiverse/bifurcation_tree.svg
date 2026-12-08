@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+  <defs>
+    <filter id="mTreeGlow">
+      <feGaussianBlur stdDeviation="4" result="b" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="500" height="500" rx="30" fill="#0b081d" stroke="#1e1642" stroke-width="2" />
+  <!-- Main Trunk -->
+  <line x1="250" y1="440" x2="250" y2="310" stroke="#8b5cf6" stroke-width="6" stroke-linecap="round" />
+  <!-- Bifurcation Level 1 -->
+  <path d="M 250 310 Q 210 260 160 210" fill="none" stroke="#06b6d4" stroke-width="4.5" stroke-linecap="round" />
+  <path d="M 250 310 Q 290 260 340 210" fill="none" stroke="#ec4899" stroke-width="4.5" stroke-linecap="round" />
+  <!-- Bifurcation Level 2 -->
+  <path d="M 160 210 Q 130 160 100 110" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+  <path d="M 160 210 Q 185 160 210 110" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="4 4" stroke-linecap="round" />
+  <path d="M 340 210 Q 315 160 290 110" fill="none" stroke="#a855f7" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M 340 210 Q 370 160 400 110" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+  <!-- Nodes -->
+  <circle cx="250" cy="440" r="12" fill="#a855f7" filter="url(#mTreeGlow)" />
+  <circle cx="250" cy="310" r="10" fill="#ec4899" filter="url(#mTreeGlow)" />
+  <circle cx="160" cy="210" r="8" fill="#06b6d4" />
+  <circle cx="340" cy="210" r="8" fill="#f43f5e" />
+  <circle cx="100" cy="110" r="10" fill="#38bdf8" filter="url(#mTreeGlow)" />
+  <circle cx="210" cy="110" r="6" fill="#34d399" />
+  <circle cx="290" cy="110" r="6" fill="#c084fc" />
+  <circle cx="400" cy="110" r="10" fill="#f59e0b" filter="url(#mTreeGlow)" />
+  <!-- Label -->
+  <text x="250" y="475" font-family="monospace" font-size="12" fill="#c084fc" letter-spacing="2" text-anchor="middle">COUNTERFACTUAL MULTIVERSE</text>
+</svg>

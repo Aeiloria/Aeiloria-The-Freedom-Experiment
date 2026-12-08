@@ -1,0 +1,92 @@
+# Create a new simulation run
+mutation CreateSimulationRun(
+  $name: String!,
+  $seed: Float,
+  $notes: String
+) @auth(level: PUBLIC) {
+  simulationRun_insert(data: {
+    name: $name,
+    seed: $seed,
+    notes: $notes
+  })
+}
+
+# Update simulation run status and timesteps
+mutation UpdateSimulationRun(
+  $id: UUID!,
+  $status: String,
+  $totalTimesteps: Int,
+  $notes: String
+) @auth(level: PUBLIC) {
+  simulationRun_update(
+    id: $id,
+    data: {
+      status: $status,
+      totalTimesteps: $totalTimesteps,
+      notes: $notes,
+      updatedAt_expr: "request.time"
+    }
+  )
+}
+
+# Create a counterfactual branch
+mutation CreateCounterfactualBranch(
+  $runId: UUID!,
+  $name: String!,
+  $forkTimestep: Int!,
+  $divergenceTrigger: String!,
+  $dominantPhase: String!
+) @auth(level: PUBLIC) {
+  counterfactualBranch_insert(data: {
+    run: { id: $runId },
+    name: $name,
+    forkTimestep: $forkTimestep,
+    currentTimestep: $forkTimestep,
+    divergenceTrigger: $divergenceTrigger,
+    dominantPhase: $dominantPhase
+  })
+}
+
+# Record a simulation snapshot
+mutation RecordSimulationSnapshot(
+  $branchId: UUID!,
+  $timestep: Int!,
+  $timestampMs: Float,
+  $accessibleStatesCount: Int,
+  $degreeOfFreedomRatio: Float,
+  $constraintIndex: Float,
+  $isBifurcationPoint: Boolean,
+  $sentienceThresholdMet: Boolean,
+  $bifurcationReason: String,
+  $summaryJson: String
+) @auth(level: PUBLIC) {
+  simulationSnapshot_insert(data: {
+    branch: { id: $branchId },
+    timestep: $timestep,
+    timestampMs: $timestampMs,
+    accessibleStatesCount: $accessibleStatesCount,
+    degreeOfFreedomRatio: $degreeOfFreedomRatio,
+    constraintIndex: $constraintIndex,
+    isBifurcationPoint: $isBifurcationPoint,
+    sentienceThresholdMet: $sentienceThresholdMet,
+    bifurcationReason: $bifurcationReason,
+    summaryJson: $summaryJson
+  })
+}
+
+# Create a comparison report
+mutation CreateComparisonReport(
+  $branchId: UUID!,
+  $sealedReferenceName: String!,
+  $overallConvergenceScore: Float,
+  $verdict: String!,
+  $scientificCritique: String
+) @auth(level: PUBLIC) {
+  targetComparisonReport_insert(data: {
+    branch: { id: $branchId },
+    sealedReferenceName: $sealedReferenceName,
+    overallConvergenceScore: $overallConvergenceScore,
+    verdict: $verdict,
+    scientificCritique: $scientificCritique
+  })
+}

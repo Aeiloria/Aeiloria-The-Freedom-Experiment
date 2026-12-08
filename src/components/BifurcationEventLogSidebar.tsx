@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { CounterfactualBranch } from '../types/simulation.ts';
+import { ArrowUpDown, GitFork, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { cosmicAudio } from '../utils/audio.ts';
 
 export interface BifurcationEventItem {
   branchId: string;
@@ -63,13 +65,13 @@ export const BifurcationEventLogSidebar: React.FC<BifurcationEventLogSidebarProp
   });
 
   return (
-    <aside className="w-full lg:w-80 xl:w-96 flex flex-col bg-slate-900/70 border border-slate-800 rounded-lg overflow-hidden font-mono text-xs shrink-0">
+    <aside className="w-full lg:w-80 xl:w-96 flex flex-col bg-slate-900/60 border border-slate-800/80 rounded-xl overflow-hidden font-mono text-xs shrink-0 shadow-xl">
       {/* Sidebar Header */}
-      <div className="p-3.5 border-b border-slate-800 bg-slate-950/80 flex items-center justify-between">
+      <div className="p-4 border-b border-slate-800 bg-slate-950/80 flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-amber-400" />
-            <h4 className="font-semibold text-slate-200 uppercase tracking-wide text-xs">
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]" />
+            <h4 className="font-bold text-slate-200 uppercase tracking-wide text-xs">
               BIFURCATION EVENT LOG
             </h4>
           </div>
@@ -81,15 +83,16 @@ export const BifurcationEventLogSidebar: React.FC<BifurcationEventLogSidebarProp
         {/* Sort order toggle button */}
         <button
           onClick={() => setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'))}
-          className="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300 rounded border border-slate-700 transition-colors"
+          className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300 rounded-lg border border-slate-700 transition-colors flex items-center gap-1 active:scale-95"
           title="Toggle Chronological Sorting Order"
         >
-          {sortOrder === 'asc' ? 'T: 0 → MAX' : 'T: MAX → 0'}
+          <ArrowUpDown className="w-3 h-3 text-sky-400" />
+          <span>{sortOrder === 'asc' ? 'T: 0 → MAX' : 'T: MAX → 0'}</span>
         </button>
       </div>
 
       {/* Events Stream */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
+      <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5">
         {bifurcationEvents.length === 0 ? (
           <div className="p-6 text-center text-slate-500 text-[11px]">
             No bifurcation events recorded.
@@ -103,11 +106,14 @@ export const BifurcationEventLogSidebar: React.FC<BifurcationEventLogSidebarProp
             return (
               <div
                 key={evt.branchId}
-                onClick={() => onSelectBranch(evt.branchId)}
-                className={`p-3 rounded border cursor-pointer transition-all ${
+                onClick={() => {
+                  cosmicAudio.playClick();
+                  onSelectBranch(evt.branchId);
+                }}
+                className={`p-3 rounded-xl border cursor-pointer transition-all ${
                   evt.isActive
-                    ? 'bg-slate-950 border-sky-500 ring-1 ring-sky-500/40 shadow-sm'
-                    : 'bg-slate-950/60 border-slate-800 hover:border-slate-700 hover:bg-slate-950'
+                    ? 'bg-slate-950 border-sky-500 ring-1 ring-sky-500/40 shadow-lg'
+                    : 'bg-slate-950/60 border-slate-800/80 hover:border-slate-700 hover:bg-slate-950'
                 }`}
               >
                 {/* Event Top Meta */}
@@ -115,13 +121,13 @@ export const BifurcationEventLogSidebar: React.FC<BifurcationEventLogSidebarProp
                   <span className="font-bold text-sky-400">
                     EVENT #{String(idx + 1).padStart(2, '0')} · T={evt.forkTimestep}
                   </span>
-                  <span className="text-[10px] text-slate-400">
+                  <span className="text-[10px] text-slate-400 font-semibold">
                     {evt.status.toUpperCase()}
                   </span>
                 </div>
 
                 {/* Branch Lineage */}
-                <div className="font-semibold text-slate-200 text-xs mb-1 truncate">
+                <div className="font-bold text-slate-200 text-xs mb-1 truncate">
                   {evt.branchName}
                 </div>
 
@@ -132,8 +138,8 @@ export const BifurcationEventLogSidebar: React.FC<BifurcationEventLogSidebarProp
                 )}
 
                 {/* Divergent Trigger description */}
-                <div className="bg-slate-900/80 p-2 rounded border border-slate-800 text-[11px] mb-2 space-y-0.5">
-                  <span className="text-[10px] text-slate-500 block uppercase tracking-wider">
+                <div className="bg-slate-900/80 p-2.5 rounded-lg border border-slate-800/80 text-[11px] mb-2 space-y-0.5">
+                  <span className="text-[10px] text-slate-500 block uppercase tracking-wider font-bold">
                     DIVERGENT TRIGGER:
                   </span>
                   <p className="text-slate-300 leading-snug">
@@ -142,8 +148,8 @@ export const BifurcationEventLogSidebar: React.FC<BifurcationEventLogSidebarProp
                 </div>
 
                 {/* Stability Score Delta Metric Strip */}
-                <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-900">
-                  <span className="text-slate-500">STABILITY DELTA:</span>
+                <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-slate-900">
+                  <span className="text-slate-500 font-semibold">STABILITY DELTA:</span>
                   <div className="flex items-center gap-1.5">
                     {isRoot ? (
                       <span className="text-slate-400 font-bold">
@@ -174,7 +180,7 @@ export const BifurcationEventLogSidebar: React.FC<BifurcationEventLogSidebarProp
       </div>
 
       {/* Sidebar Footer Insight */}
-      <div className="p-2.5 border-t border-slate-800 bg-slate-950/60 text-[10px] text-slate-500">
+      <div className="p-3 border-t border-slate-800 bg-slate-950/80 text-[10px] text-slate-500">
         Click any bifurcation entry to focus the active branch in the tree.
       </div>
     </aside>

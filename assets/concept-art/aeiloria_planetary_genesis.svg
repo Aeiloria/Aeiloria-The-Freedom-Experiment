@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="100%" height="100%">
+  <defs>
+    <!-- Deep Cosmic Background Gradient -->
+    <radialGradient id="spaceGlow" cx="50%" cy="50%" r="75%">
+      <stop offset="0%" stop-color="#0c102b" />
+      <stop offset="40%" stop-color="#050716" />
+      <stop offset="100%" stop-color="#010206" />
+    </radialGradient>
+
+    <!-- Planetary Body Gradient -->
+    <radialGradient id="planetBody" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#4ef2bb" />
+      <stop offset="25%" stop-color="#148f94" />
+      <stop offset="55%" stop-color="#0b3b60" />
+      <stop offset="85%" stop-color="#081830" />
+      <stop offset="100%" stop-color="#020813" />
+    </radialGradient>
+
+    <!-- Atmospheric Corona Glow -->
+    <radialGradient id="coronaGlow" cx="45%" cy="40%" r="55%">
+      <stop offset="60%" stop-color="#00ffe0" stop-opacity="0" />
+      <stop offset="85%" stop-color="#00f3ff" stop-opacity="0.35" />
+      <stop offset="97%" stop-color="#3864ff" stop-opacity="0.75" />
+      <stop offset="100%" stop-color="#7000ff" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Magma Crust Fissure Gradient -->
+    <linearGradient id="magmaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffbe3b" />
+      <stop offset="50%" stop-color="#ff4800" />
+      <stop offset="100%" stop-color="#800020" />
+    </linearGradient>
+
+    <!-- Resonance Field Gradient -->
+    <linearGradient id="fieldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00ffff" stop-opacity="0.1" />
+      <stop offset="50%" stop-color="#39ff14" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#00e1ff" stop-opacity="0.1" />
+    </linearGradient>
+
+    <!-- Glow Filter -->
+    <filter id="hyperGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="10" result="blur1" />
+      <feGaussianBlur stdDeviation="25" result="blur2" />
+      <feMerge>
+        <feMergeNode in="blur2" />
+        <feMergeNode in="blur1" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <filter id="subtleGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <clipPath id="planetClip">
+      <circle cx="560" cy="410" r="230" />
+    </clipPath>
+  </defs>
+
+  <style>
+    .star { fill: #ffffff; opacity: 0.6; }
+    .mono-label { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 13px; fill: #48bb78; letter-spacing: 2px; }
+    .telemetry { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 11px; fill: #63b3ed; opacity: 0.75; }
+    .title { font-family: system-ui, -apple-system, sans-serif; font-weight: 800; font-size: 26px; fill: #e2e8f0; letter-spacing: 5px; }
+    .subtitle { font-family: system-ui, -apple-system, sans-serif; font-weight: 300; font-size: 13px; fill: #94a3b8; letter-spacing: 3px; }
+  </style>
+
+  <!-- Deep Cosmos Background -->
+  <rect width="1200" height="800" fill="url(#spaceGlow)" />
+
+  <!-- Starfield Scatter -->
+  <g id="starfield">
+    <circle cx="95" cy="110" r="1.5" class="star" opacity="0.8" />
+    <circle cx="210" cy="75" r="1.2" class="star" opacity="0.4" />
+    <circle cx="340" cy="180" r="2.0" class="star" opacity="0.9" />
+    <circle cx="160" cy="290" r="1.0" class="star" opacity="0.5" />
+    <circle cx="280" cy="420" r="1.4" class="star" opacity="0.7" />
+    <circle cx="120" cy="650" r="1.8" class="star" opacity="0.6" />
+    <circle cx="890" cy="90" r="1.2" class="star" opacity="0.5" />
+    <circle cx="1020" cy="140" r="2.2" class="star" opacity="0.95" />
+    <circle cx="1120" cy="270" r="1.0" class="star" opacity="0.4" />
+    <circle cx="980" cy="520" r="1.6" class="star" opacity="0.8" />
+    <circle cx="1090" cy="680" r="1.2" class="star" opacity="0.5" />
+    <circle cx="750" cy="740" r="1.5" class="star" opacity="0.7" />
+    <circle cx="450" cy="720" r="1.3" class="star" opacity="0.6" />
+  </g>
+
+  <!-- Distant Nebula Gas Clouds -->
+  <path d="M 50 300 Q 200 150 450 250 T 800 200 Q 1100 250 1150 500 T 700 700 Q 400 750 200 600 Z"
+        fill="#1e1045" opacity="0.35" filter="url(#hyperGlow)" />
+  <path d="M 700 100 Q 950 150 1050 350 T 850 650 Q 600 600 650 350 Z"
+        fill="#04324f" opacity="0.25" filter="url(#hyperGlow)" />
+
+  <!-- Magnetic Resonance Orbital Rings / Torus Lines -->
+  <g filter="url(#subtleGlow)">
+    <ellipse cx="560" cy="410" rx="360" ry="110" fill="none" stroke="url(#fieldGrad)" stroke-width="1.5" stroke-dasharray="10 14" opacity="0.6" transform="rotate(-18 560 410)" />
+    <ellipse cx="560" cy="410" rx="430" ry="140" fill="none" stroke="#00f3ff" stroke-width="0.75" stroke-dasharray="4 8" opacity="0.4" transform="rotate(-24 560 410)" />
+    <ellipse cx="560" cy="410" rx="510" ry="180" fill="none" stroke="#7000ff" stroke-width="1" stroke-dasharray="2 12" opacity="0.5" transform="rotate(-12 560 410)" />
+  </g>
+
+  <!-- Planetary Atmospheric Outer Halo -->
+  <circle cx="560" cy="410" r="260" fill="url(#coronaGlow)" filter="url(#hyperGlow)" />
+
+  <!-- Planet Main Sphere -->
+  <circle cx="560" cy="410" r="230" fill="url(#planetBody)" />
+
+  <!-- Planet Surface Detail (Clipped to Sphere) -->
+  <g clip-path="url(#planetClip)">
+    <!-- Magmatic Tectonic Fault Lines -->
+    <path d="M 380 320 Q 430 350 490 340 T 570 380 Q 640 430 690 410 T 780 460"
+          fill="none" stroke="url(#magmaGrad)" stroke-width="4.5" filter="url(#hyperGlow)" />
+    <path d="M 450 480 Q 510 440 560 490 T 660 520 Q 720 540 760 500"
+          fill="none" stroke="url(#magmaGrad)" stroke-width="3" filter="url(#subtleGlow)" />
+
+    <!-- Emergent Continental Plates & Bioluminescent Landmasses -->
+    <path d="M 420 280 C 470 260, 520 290, 560 270 C 600 250, 640 280, 650 320 C 620 360, 560 350, 510 380 C 460 360, 410 320, 420 280 Z"
+          fill="#137752" opacity="0.7" />
+    <path d="M 450 300 C 480 290, 520 310, 540 295 C 570 320, 530 350, 480 340 Z"
+          fill="#34d399" opacity="0.85" filter="url(#subtleGlow)" />
+
+    <!-- Southern Biome Archipelago -->
+    <path d="M 500 460 C 550 440, 620 450, 650 490 C 620 530, 540 550, 490 510 Z"
+          fill="#0f5945" opacity="0.65" />
+    <circle cx="580" cy="490" r="28" fill="#10b981" opacity="0.8" filter="url(#subtleGlow)" />
+    <circle cx="630" cy="510" r="16" fill="#38bdf8" opacity="0.9" />
+
+    <!-- Atmospheric Swirl / Cloud Vortices -->
+    <path d="M 360 260 Q 480 220 620 260 T 760 320"
+          fill="none" stroke="#ffffff" stroke-width="12" opacity="0.18" filter="url(#hyperGlow)" />
+    <path d="M 400 370 Q 540 330 680 380 T 770 430"
+          fill="none" stroke="#e0f2fe" stroke-width="16" opacity="0.22" filter="url(#hyperGlow)" />
+    <path d="M 440 480 Q 580 460 700 520"
+          fill="none" stroke="#bae6fd" stroke-width="10" opacity="0.15" />
+
+    <!-- Terminal Terminator Shadow (Day/Night Crescent) -->
+    <path d="M 560 180 A 230 230 0 0 1 680 615 C 600 560 520 440 520 330 C 520 260 540 210 560 180 Z"
+          fill="#020617" opacity="0.65" />
+    <path d="M 640 195 A 230 230 0 0 1 785 450 C 730 420 670 340 660 270 C 650 230 645 210 640 195 Z"
+          fill="#000000" opacity="0.85" />
+  </g>
+
+  <!-- Foreground Polar Resonance Streamers -->
+  <path d="M 560 180 C 520 120, 600 80, 560 30" fill="none" stroke="#22d3ee" stroke-width="2.5" filter="url(#hyperGlow)" />
+  <path d="M 570 180 C 620 130, 550 70, 580 20" fill="none" stroke="#a855f7" stroke-width="2" opacity="0.8" filter="url(#hyperGlow)" />
+
+  <!-- UI & Telemetry Overlays -->
+  <g id="ui-hud">
+    <!-- Top Left Title Block -->
+    <text x="60" y="70" class="title">AEILORIA</text>
+    <text x="64" y="94" class="subtitle">PROCEDURAL COSMOGONY ORCHESTRATOR</text>
+    <rect x="62" y="112" width="220" height="2" fill="#38bdf8" opacity="0.8" />
+    <text x="62" y="132" class="telemetry">STATE // EQUILIBRIUM COALESCENCE</text>
+    <text x="62" y="150" class="telemetry">TIMESTEP: 004,820 // SEED: 0x2A</text>
+    <text x="62" y="168" class="mono-label">ATMOSPHERIC DELTA: +14.22%</text>
+
+    <!-- Bottom Left Spec Card -->
+    <rect x="60" y="650" width="280" height="90" rx="8" fill="#070d1d" stroke="#1e293b" stroke-width="1.5" opacity="0.85" />
+    <text x="80" y="678" class="telemetry">BIOSPHERE PHASE: EMERGENT_ORGANIC</text>
+    <text x="80" y="698" class="telemetry">TECTONIC COHESION: 0.941</text>
+    <text x="80" y="718" class="mono-label">STATUS: PERSISTENT SPARK CHAIN</text>
+
+    <!-- Top Right Telemetry Reticle -->
+    <g transform="translate(1080, 80)">
+      <circle cx="0" cy="0" r="32" fill="none" stroke="#38bdf8" stroke-width="1" opacity="0.4" stroke-dasharray="4 4" />
+      <circle cx="0" cy="0" r="18" fill="none" stroke="#34d399" stroke-width="1.5" opacity="0.7" />
+      <line x1="-40" y1="0" x2="40" y2="0" stroke="#38bdf8" stroke-width="0.75" opacity="0.5" />
+      <line x1="0" y1="-40" x2="0" y2="40" stroke="#38bdf8" stroke-width="0.75" opacity="0.5" />
+      <text x="-40" y="55" class="telemetry" text-anchor="middle">COORD: 184.2 // 92.0</text>
+    </g>
+
+    <!-- Bottom Right Multiverse Gauge -->
+    <g transform="translate(1060, 710)">
+      <text x="0" y="0" class="telemetry" text-anchor="end">BRANCH ID: PAR-092-ALPHA</text>
+      <text x="0" y="18" class="mono-label" text-anchor="end">CONVERGENCE PROB: 98.4%</text>
+    </g>
+  </g>
+</svg>

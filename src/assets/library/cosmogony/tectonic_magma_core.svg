@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+  <defs>
+    <radialGradient id="magmaCoreGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="25%" stop-color="#fef08a" />
+      <stop offset="50%" stop-color="#ea580c" />
+      <stop offset="75%" stop-color="#7c2d12" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </radialGradient>
+    <filter id="magmaBloom">
+      <feGaussianBlur stdDeviation="5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- Strata Slices -->
+  <circle cx="250" cy="250" r="220" fill="#0f172a" stroke="#334155" stroke-width="4" />
+  <circle cx="250" cy="250" r="170" fill="#451a03" stroke="#78350f" stroke-width="3" />
+  <circle cx="250" cy="250" r="120" fill="#9a3412" stroke="#ea580c" stroke-width="3" />
+  <circle cx="250" cy="250" r="70" fill="url(#magmaCoreGrad)" filter="url(#magmaBloom)" />
+  <!-- Magmatic Convection Fissures -->
+  <path d="M 250 180 Q 280 140 290 80" fill="none" stroke="#f97316" stroke-width="3.5" filter="url(#magmaBloom)" />
+  <path d="M 210 280 Q 160 320 120 370" fill="none" stroke="#f97316" stroke-width="3" filter="url(#magmaBloom)" />
+  <path d="M 300 280 Q 360 310 400 360" fill="none" stroke="#eab308" stroke-width="2.5" filter="url(#magmaBloom)" />
+  <!-- Core Indicator Text -->
+  <text x="250" y="255" font-family="monospace" font-size="11" font-weight="bold" fill="#000000" text-anchor="middle">SOLID CORE</text>
+  <text x="250" y="445" font-family="monospace" font-size="11" fill="#fdba74" text-anchor="middle">TECTONIC CRUST // 4200K</text>
+</svg>

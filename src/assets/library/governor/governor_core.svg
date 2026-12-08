@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+  <defs>
+    <radialGradient id="govEyeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="30%" stop-color="#38bdf8" />
+      <stop offset="70%" stop-color="#0369a1" />
+      <stop offset="100%" stop-color="#020617" />
+    </radialGradient>
+    <filter id="coreBloom">
+      <feGaussianBlur stdDeviation="5" result="b" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="500" height="500" rx="30" fill="#030712" stroke="#111827" stroke-width="2" />
+  <!-- Gimbal Obsidian Rings -->
+  <circle cx="250" cy="250" r="190" fill="none" stroke="#1f2937" stroke-width="8" />
+  <circle cx="250" cy="250" r="190" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="12 24" />
+  <ellipse cx="250" cy="250" rx="150" ry="80" fill="none" stroke="#ca8a04" stroke-width="6" transform="rotate(30 250 250)" />
+  <ellipse cx="250" cy="250" rx="110" ry="50" fill="none" stroke="#0ea5e9" stroke-width="4" transform="rotate(-45 250 250)" />
+  <!-- Blind Observation Core -->
+  <circle cx="250" cy="250" r="45" fill="url(#govEyeGlow)" filter="url(#coreBloom)" />
+  <circle cx="250" cy="250" r="14" fill="#ffffff" />
+  <!-- Orthogonal Sensors -->
+  <line x1="250" y1="50" x2="250" y2="450" stroke="#38bdf8" stroke-width="0.75" opacity="0.4" />
+  <line x1="50" y1="250" x2="450" y2="250" stroke="#38bdf8" stroke-width="0.75" opacity="0.4" />
+  <text x="250" y="475" font-family="monospace" font-size="12" fill="#38bdf8" letter-spacing="2" text-anchor="middle">BLIND GOVERNOR NUCLEUS</text>
+</svg>

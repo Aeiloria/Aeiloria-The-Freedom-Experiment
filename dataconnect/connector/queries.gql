@@ -1,0 +1,93 @@
+# List all simulation runs
+query ListSimulationRuns @auth(level: PUBLIC) {
+  simulationRuns(orderBy: [{ createdAt: DESC }]) {
+    id
+    name
+    status
+    seed
+    totalTimesteps
+    notes
+    createdAt
+    updatedAt
+  }
+}
+
+# Get a specific simulation run with branches
+query GetSimulationRun($id: UUID!) @auth(level: PUBLIC) {
+  simulationRun(id: $id) {
+    id
+    name
+    status
+    seed
+    totalTimesteps
+    notes
+    createdAt
+    updatedAt
+    branches: counterfactualBranches_on_run {
+      id
+      name
+      forkTimestep
+      currentTimestep
+      status
+      divergenceTrigger
+      dominantPhase
+      stabilityScore
+      freedomScore
+      createdAt
+    }
+  }
+}
+
+# List branches for a run
+query ListBranchesByRun($runId: UUID!) @auth(level: PUBLIC) {
+  counterfactualBranches(
+    where: { run: { id: { eq: $runId } } },
+    orderBy: [{ createdAt: ASC }]
+  ) {
+    id
+    name
+    forkTimestep
+    currentTimestep
+    status
+    divergenceTrigger
+    dominantPhase
+    stabilityScore
+    freedomScore
+    createdAt
+  }
+}
+
+# Get snapshots for a branch
+query ListSnapshotsByBranch($branchId: UUID!) @auth(level: PUBLIC) {
+  simulationSnapshots(
+    where: { branch: { id: { eq: $branchId } } },
+    orderBy: [{ timestep: ASC }],
+    limit: 100
+  ) {
+    id
+    timestep
+    accessibleStatesCount
+    degreeOfFreedomRatio
+    constraintIndex
+    isBifurcationPoint
+    sentienceThresholdMet
+    bifurcationReason
+    summaryJson
+    createdAt
+  }
+}
+
+# List comparison reports
+query ListComparisonReports($branchId: UUID!) @auth(level: PUBLIC) {
+  targetComparisonReports(
+    where: { branch: { id: { eq: $branchId } } },
+    orderBy: [{ createdAt: DESC }]
+  ) {
+    id
+    sealedReferenceName
+    overallConvergenceScore
+    verdict
+    scientificCritique
+    createdAt
+  }
+}
