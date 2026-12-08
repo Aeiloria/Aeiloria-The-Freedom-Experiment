@@ -64,6 +64,10 @@ export const BifurcationEventLogSidebar: React.FC<BifurcationEventLogSidebarProp
     }
   });
 
+  const totalForks = branches.filter((b) => b.parent_branch_id !== null).length;
+  const maxElapsedSteps = Math.max(1, ...branches.map((b) => b.current_timestep));
+  const bifurcationIntensityIndex = (totalForks / maxElapsedSteps).toFixed(3);
+
   return (
     <aside className="w-full lg:w-80 xl:w-96 flex flex-col bg-slate-900/60 border border-slate-800/80 rounded-xl overflow-hidden font-mono text-xs shrink-0 shadow-xl">
       {/* Sidebar Header */}
@@ -75,8 +79,12 @@ export const BifurcationEventLogSidebar: React.FC<BifurcationEventLogSidebarProp
               BIFURCATION EVENT LOG
             </h4>
           </div>
-          <p className="text-[10px] text-slate-500 mt-0.5">
-            Chronological lineage · {bifurcationEvents.length} forks recorded
+          <p className="text-[10px] text-slate-500 mt-0.5 flex items-center gap-1.5 tabular-nums">
+            <span>{bifurcationEvents.length} events</span>
+            <span className="text-slate-700">·</span>
+            <span>
+              BII: <strong className="text-sky-400 font-semibold">{bifurcationIntensityIndex}</strong>
+            </span>
           </p>
         </div>
 

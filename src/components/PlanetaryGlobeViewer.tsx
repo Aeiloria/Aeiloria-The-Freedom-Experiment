@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState, useMemo } from 'react';
-import { SimulationSnapshot } from '../types/simulation.ts';
+import { CounterfactualBranch, SimulationSnapshot } from '../types/simulation.ts';
 import {
   Globe,
   PieChart,
@@ -20,6 +20,8 @@ import { cosmicAudio } from '../utils/audio.ts';
 
 interface PlanetaryGlobeViewerProps {
   snapshot: SimulationSnapshot;
+  branches?: CounterfactualBranch[];
+  activeBranchId?: string;
   onScrubTimestep?: (step: number) => void;
   maxTimestep: number;
   currentTimestep: number;

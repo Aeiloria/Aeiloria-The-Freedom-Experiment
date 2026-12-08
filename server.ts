@@ -3,7 +3,7 @@ import type { Request, Response } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, Type } from '@google/genai';
 import {
   executeSimulationStep,
   executeBlindReverseInference,
@@ -21,7 +21,10 @@ import {
 } from './src/engines/simulationCore.ts';
 import type { SimulationSnapshot } from './src/types/simulation.ts';
 import { SEALED_FREEDOM_REFERENCE } from './src/engines/sealedReference.ts';
+import { registerAgentIdRoutes } from './src/auth/agentidRoutes.ts';
 
+// The AgentID CLI writes credentials to .env.local. Load that first so it wins.
+dotenv.config({ path: '.env.local' });
 dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
@@ -31,6 +34,7 @@ const app = express();
 const PORT = 3000;
 
 app.use(express.json({ limit: '10mb' }));
+registerAgentIdRoutes(app);
 
 // Initialize Gemini SDK if API key is provided
 const apiKey = process.env.GEMINI_API_KEY;
@@ -388,6 +392,130 @@ Task: For emerging sentient cultures with limited sensory horizons (e.g. Stratos
   } catch (err: any) {
     console.error('Myth error:', err);
     res.status(500).json({ error: err.message || 'Myth engine failure' });
+  }
+});
+
+// Counterfactual Branch Narrative Synthesizer (AI-powered scientific report)
+const BRANCH_NARRATIVE_PROMPT = `You are the Chief Experimental Analyst for the Aeiloria Counterfactual Simulation Archive.
+
+TASK
+Synthesize the divergent history of a single counterfactual planetary trajectory into a concise, rigorous scientific report strictly grounded in the provided telemetry, lineage ancestry, bifurcation triggers, and emergent physical regimes.
+
+RULES
+1. Rely exclusively on the measured numbers, lineage events, atmospheric/planetary parameters, and biome states provided in the prompt.
+2. Never fabricate measurements not present in the input.
+3. Maintain neutral, empirical, publication-grade scientific prose (no mythology, mysticism, or meta-commentary).
+4. Keep each section focused and concise (2-4 crisp sentences per prose field, 3-4 concise telemetry findings).
+5. Classify the branch stability regime strictly into one of: EQUILIBRIUM, METASTABLE, VOLATILE, or DEGENERATE.
+
+Output valid structured JSON matching the requested schema.`;
+
+app.post('/api/branch-narrative', async (req: Request, res: Response) => {
+  try {
+    const { branchSummary, ancestry, comparison } = req.body;
+
+    if (!branchSummary || typeof branchSummary !== 'object' || !branchSummary.branch_id) {
+      return res.status(400).json({ error: 'Missing valid branchSummary payload for narrative synthesis.' });
+    }
+
+    if (!ai) {
+      return res.status(503).json({
+        error: 'GEMINI_API_KEY is not configured on the server. Add your Gemini API key in Secrets to generate AI Branch Narratives.',
+      });
+    }
+
+    const sanitizedPayload = {
+      branch: {
+        branch_id: String(branchSummary.branch_id),
+        name: String(branchSummary.name || ''),
+        status: String(branchSummary.status || ''),
+        fork_timestep: Number(branchSummary.fork_timestep ?? 0),
+        current_timestep: Number(branchSummary.current_timestep ?? 0),
+        divergence_trigger: String(branchSummary.divergence_trigger || ''),
+        dominant_phase: String(branchSummary.dominant_phase || ''),
+        stability_score: Number(branchSummary.stability_score ?? 0),
+        snapshot_count: Number(branchSummary.snapshot_count ?? 0),
+        child_fork_count: Number(branchSummary.child_fork_count ?? 0),
+        freedom_metrics: branchSummary.freedom_metrics || null,
+        latest_environment: branchSummary.latest_environment || null,
+        bifurcation_milestones: Array.isArray(branchSummary.bifurcation_milestones)
+          ? branchSummary.bifurcation_milestones.slice(0, 12)
+          : [],
+      },
+      ancestry: Array.isArray(ancestry) ? ancestry.slice(0, 12) : [],
+      sealed_target_comparison: comparison
+        ? {
+            verdict: comparison.verdict,
+            overall_convergence_score: comparison.overall_convergence_score,
+            trajectory_over_time: comparison.trajectory_over_time,
+          }
+        : null,
+    };
+
+    const geminiRes = await ai.models.generateContent({
+      model: 'gemini-4-hydrogen',
+      contents: `Synthesize a brief scientific Branch Narrative report for the following counterfactual trajectory:\n${JSON.stringify(sanitizedPayload, null, 2)}`,
+      config: {
+        systemInstruction: BRANCH_NARRATIVE_PROMPT,
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            report_title: { type: Type.STRING },
+            classification: {
+              type: Type.STRING,
+              enum: ['EQUILIBRIUM', 'METASTABLE', 'VOLATILE', 'DEGENERATE'],
+            },
+            executive_abstract: { type: Type.STRING },
+            bifurcation_dynamics: { type: Type.STRING },
+            physical_regime_assessment: { type: Type.STRING },
+            stability_prognosis: { type: Type.STRING },
+            key_telemetry_findings: {
+              type: Type.ARRAY,
+              items: { type: Type.STRING },
+            },
+          },
+          required: [
+            'report_title',
+            'classification',
+            'executive_abstract',
+            'bifurcation_dynamics',
+            'physical_regime_assessment',
+            'stability_prognosis',
+            'key_telemetry_findings',
+          ],
+        },
+      },
+    });
+
+    const rawText = geminiRes.text;
+    if (!rawText) {
+      return res.status(502).json({ error: 'Gemini returned an empty response while synthesizing branch narrative.' });
+    }
+
+    const parsed = JSON.parse(rawText);
+    const report = {
+      report_id: `NAR-${Date.now().toString(36).toUpperCase()}`,
+      branch_id: sanitizedPayload.branch.branch_id,
+      branch_name: sanitizedPayload.branch.name,
+      generated_at: new Date().toISOString(),
+      model: 'gemini-4-hydrogen',
+      report_title: parsed.report_title || `Divergent Trajectory Report: ${sanitizedPayload.branch.name}`,
+      classification: parsed.classification || 'METASTABLE',
+      executive_abstract: parsed.executive_abstract || '',
+      bifurcation_dynamics: parsed.bifurcation_dynamics || '',
+      physical_regime_assessment: parsed.physical_regime_assessment || '',
+      stability_prognosis: parsed.stability_prognosis || '',
+      key_telemetry_findings: Array.isArray(parsed.key_telemetry_findings) ? parsed.key_telemetry_findings : [],
+    };
+
+    return res.json({ report });
+  } catch (err: any) {
+    console.error('Branch narrative synthesis error:', err);
+    const status = err?.status && Number.isInteger(err.status) ? err.status : 500;
+    return res.status(status).json({
+      error: err?.message || 'Failed to synthesize branch narrative via Gemini API.',
+    });
   }
 });
 

@@ -10,7 +10,9 @@
     "preview": "./node_modules/.bin/vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "./node_modules/.bin/tsc --noEmit",
-    "test": "./node_modules/.bin/tsx test/engine.test.ts"
+    "test": "./node_modules/.bin/tsx test/engine.test.ts && ./node_modules/.bin/tsx --test src/auth/agentid.test.ts",
+    "test:engines": "./node_modules/.bin/tsx test/engine.test.ts",
+    "test:auth": "./node_modules/.bin/tsx --test src/auth/agentid.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -19,6 +21,7 @@
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
     "firebase": "^13.0.0",
+    "jose": "^6.2.13",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
     "react": "^19.0.1",
@@ -31,6 +34,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
+    "esbuild": "^0.28.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2"

@@ -9,7 +9,8 @@ import {
   CounterfactualBranch,
   ReverseInferenceReport,
   TargetComparisonReport,
-  MythReport
+  MythReport,
+  BranchNarrativeReport
 } from './types/simulation.ts';
 import {
   initializeEntities,
@@ -28,6 +29,7 @@ import {
   SeededPRNG
 } from './engines/simulationCore.ts';
 import { HeaderDeck, ActiveView } from './components/HeaderDeck.tsx';
+import { AgentIdSignIn } from './components/AgentIdSignIn.tsx';
 import { EngineConductorMatrix } from './components/EngineConductorMatrix.tsx';
 import { PlanetaryGlobeViewer } from './components/PlanetaryGlobeViewer.tsx';
 import { GrasshopperFieldViewer } from './components/GrasshopperFieldViewer.tsx';
@@ -100,8 +102,13 @@ export default function App() {
   const [isMythModalOpen, setIsMythModalOpen] = useState<boolean>(false);
   const [isAssetLibraryOpen, setIsAssetLibraryOpen] = useState<boolean>(false);
 
-  // Cached evaluations per branch
+  // Cached evaluations & AI narratives per branch
   const [branchComparisons, setBranchComparisons] = useState<Record<string, TargetComparisonReport | null>>({});
+  const [branchNarratives, setBranchNarratives] = useState<Record<string, BranchNarrativeReport>>({});
+  const [prunedStats, setPrunedStats] = useState<{ branchesRemoved: number; snapshotsFreed: number }>({
+    branchesRemoved: 0,
+    snapshotsFreed: 0,
+  });
 
   const activeBranch = branches.find((b) => b.branch_id === activeBranchId) || branches[0];
   const maxTimestep = activeBranch.snapshots.length - 1;
@@ -168,8 +175,131 @@ export default function App() {
     const newBranch = createCounterfactualBranch(activeBranch, trigger, forkModifier);
     setBranches((prev) => [...prev, newBranch]);
     setActiveBranchId(newBranch.branch_id);
+    setScrubTimestepIndex(newBranch.snapshots.length - 1);
     setActiveView('counterfactual_tree');
   };
+
+  // Permanently Prune a Branch (and any descendant subtree) from Simulation State
+  const handlePruneBranch = useCallback(
+    (targetBranchId: string) => {
+      setBranches((prevBranches) => {
+        const target = prevBranches.find((b) => b.branch_id === targetBranchId);
+        if (!target || target.parent_branch_id === null || prevBranches.length <= 1) {
+          return prevBranches;
+        }
+
+        const toRemove = new Set<string>([targetBranchId]);
+        let added = true;
+        while (added) {
+          added = false;
+          for (const b of prevBranches) {
+            if (b.parent_branch_id && toRemove.has(b.parent_branch_id) && !toRemove.has(b.branch_id)) {
+              toRemove.add(b.branch_id);
+              added = true;
+            }
+          }
+        }
+
+        let freedSnapshots = 0;
+        const surviving: CounterfactualBranch[] = [];
+        for (const b of prevBranches) {
+          if (toRemove.has(b.branch_id)) {
+            freedSnapshots += b.snapshots.length;
+          } else {
+            surviving.push(b);
+          }
+        }
+
+        if (surviving.length === 0) return prevBranches;
+
+        setPrunedStats((prev) => ({
+          branchesRemoved: prev.branchesRemoved + toRemove.size,
+          snapshotsFreed: prev.snapshotsFreed + freedSnapshots,
+        }));
+
+        setBranchComparisons((prev) => {
+          const next = { ...prev };
+          toRemove.forEach((id) => delete next[id]);
+          return next;
+        });
+        setBranchNarratives((prev) => {
+          const next = { ...prev };
+          toRemove.forEach((id) => delete next[id]);
+          return next;
+        });
+
+        if (toRemove.has(activeBranchId)) {
+          const fallback =
+            surviving.find((b) => b.branch_id === target.parent_branch_id) || surviving[0];
+          setActiveBranchId(fallback.branch_id);
+          setScrubTimestepIndex(Math.max(0, fallback.snapshots.length - 1));
+        }
+
+        return surviving;
+      });
+    },
+    [activeBranchId]
+  );
+
+  // Bulk-prune all low-stability (< 0.75) non-root branches
+  const handlePruneLowStability = useCallback(() => {
+    setBranches((prevBranches) => {
+      const toRemove = new Set<string>();
+      for (const b of prevBranches) {
+        if (b.parent_branch_id !== null && b.stability_score < 0.75) {
+          toRemove.add(b.branch_id);
+        }
+      }
+      if (toRemove.size === 0) return prevBranches;
+
+      let added = true;
+      while (added) {
+        added = false;
+        for (const b of prevBranches) {
+          if (b.parent_branch_id && toRemove.has(b.parent_branch_id) && !toRemove.has(b.branch_id)) {
+            toRemove.add(b.branch_id);
+            added = true;
+          }
+        }
+      }
+
+      let freedSnapshots = 0;
+      const surviving: CounterfactualBranch[] = [];
+      for (const b of prevBranches) {
+        if (toRemove.has(b.branch_id)) {
+          freedSnapshots += b.snapshots.length;
+        } else {
+          surviving.push(b);
+        }
+      }
+
+      if (surviving.length === 0) return prevBranches;
+
+      setPrunedStats((prev) => ({
+        branchesRemoved: prev.branchesRemoved + toRemove.size,
+        snapshotsFreed: prev.snapshotsFreed + freedSnapshots,
+      }));
+
+      setBranchComparisons((prev) => {
+        const next = { ...prev };
+        toRemove.forEach((id) => delete next[id]);
+        return next;
+      });
+      setBranchNarratives((prev) => {
+        const next = { ...prev };
+        toRemove.forEach((id) => delete next[id]);
+        return next;
+      });
+
+      if (toRemove.has(activeBranchId)) {
+        const fallback = surviving[0];
+        setActiveBranchId(fallback.branch_id);
+        setScrubTimestepIndex(Math.max(0, fallback.snapshots.length - 1));
+      }
+
+      return surviving;
+    });
+  }, [activeBranchId]);
 
   // Reset Simulation to Genesis
   const handleReset = () => {
@@ -218,6 +348,8 @@ export default function App() {
     setActiveBranchId(newPrime.branch_id);
     setScrubTimestepIndex(0);
     setBranchComparisons({});
+    setBranchNarratives({});
+    setPrunedStats({ branchesRemoved: 0, snapshotsFreed: 0 });
   };
 
   // Run Comparator across all branches
@@ -433,6 +565,7 @@ ${mythReport.interpretations.map((i) => `### ${i.culture_identifier}
         onOpenMythEngine={() => setIsMythModalOpen(true)}
         onOpenAssetLibrary={() => setIsAssetLibraryOpen(true)}
         hasGeminiKey={hasGeminiKey}
+        authSlot={<AgentIdSignIn />}
       />
 
       {/* 12 Generative Engines Pipeline Status Bar */}
@@ -474,6 +607,8 @@ ${mythReport.interpretations.map((i) => `### ${i.culture_identifier}
         {activeView === 'planet_3d' && (
           <PlanetaryGlobeViewer
             snapshot={currentSnapshot}
+            branches={branches}
+            activeBranchId={activeBranchId}
             onScrubTimestep={(step) => setScrubTimestepIndex(step)}
             maxTimestep={maxTimestep}
             currentTimestep={currentSnapshot.timestep}
@@ -500,8 +635,15 @@ ${mythReport.interpretations.map((i) => `### ${i.culture_identifier}
               if (b) setScrubTimestepIndex(b.snapshots.length - 1);
             }}
             onForkBranch={handleForkBranch}
+            onPruneBranch={handlePruneBranch}
+            onPruneLowStability={handlePruneLowStability}
+            prunedStats={prunedStats}
             branchComparisons={branchComparisons}
             onRunComparatorForAll={handleRunComparatorForAll}
+            branchNarratives={branchNarratives}
+            onNarrativeGenerated={(branchId, report) =>
+              setBranchNarratives((prev) => ({ ...prev, [branchId]: report }))
+            }
           />
         )}
 

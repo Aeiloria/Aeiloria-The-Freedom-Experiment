@@ -42,6 +42,7 @@ interface HeaderDeckProps {
   onOpenMythEngine: () => void;
   onOpenAssetLibrary: () => void;
   hasGeminiKey: boolean;
+  authSlot?: React.ReactNode;
 }
 
 const VIEW_TABS: { id: ActiveView; label: string; icon: React.ElementType; keyHint: string }[] = [
@@ -69,6 +70,7 @@ export const HeaderDeck: React.FC<HeaderDeckProps> = ({
   onOpenMythEngine,
   onOpenAssetLibrary,
   hasGeminiKey,
+  authSlot,
 }) => {
   const [isMuted, setIsMuted] = useState<boolean>(cosmicAudio.isMuted);
 
@@ -295,6 +297,8 @@ export const HeaderDeck: React.FC<HeaderDeckProps> = ({
               <Layers className="w-3.5 h-3.5 text-cyan-400 group-hover:scale-110 transition-transform" />
               <span>ASSETS</span>
             </button>
+
+            {authSlot}
           </div>
         </div>
       </div>
